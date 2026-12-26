@@ -1,0 +1,62 @@
+
+AquaSense City – Technologies Used
+
+1. FRONTEND
+- HTML5
+- CSS3
+- JavaScript
+- Responsive Web Design
+
+2. BACKEND
+- Java 17
+- Spring Boot 3.3.5
+- Spring Web (REST APIs)
+- Spring Security
+- Spring Data JPA
+- Hibernate
+
+3. DATABASE
+- MySQL 8.0
+- MySQL Connector/J
+- Flyway Database Migration
+
+4. MACHINE LEARNING & AI
+- Python 3.10+
+- FastAPI
+- Uvicorn
+- Scikit-learn
+- Pandas
+- NumPy
+- Joblib
+- Pillow
+- Random Forest
+- Extra Trees
+- Ridge Regression
+
+5. MAP & LOCATION
+- OpenStreetMap (OSM)
+
+6. DEVELOPMENT TOOLS
+- Apache Maven 3.9+
+- Visual Studio Code / IntelliJ IDEA
+- Git
+- GitHub
+- PowerShell
+
+7. DEPLOYMENT & CONTAINERIZATION
+- Docker
+- Docker Compose
+
+8. TESTING
+- JUnit
+- Pytest
+- HTTPX
+- Playwright
+- Axe-core
+
+9. SECURITY
+- Spring Security
+- BCrypt Password Hashing
+- HTTP-Only Session Cookies
+- API Key Authentication
+- CSRF Protection
