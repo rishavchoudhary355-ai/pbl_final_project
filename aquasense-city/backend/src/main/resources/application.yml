@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: aquasense-city
+  config:
+    # Reads the shared .env file if it exists (works from the backend/ folder or the project root).
+    import:
+      - "optional:file:./.env[.properties]"
+      - "optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/aquasense?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:root}
+    # No default on purpose: the app refuses to start if DB_PASSWORD is missing.
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only CHECKS that entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m                  # idle time before the login session expires
+      tracking-modes: cookie        # session id only in a cookie, never in the URL
+      cookie:
+        name: AQUASENSE_SESSION
+        http-only: true             # JavaScript cannot read the session cookie
+        same-site: lax              # not sent on cross-site POSTs (CSRF defence in depth)
+        secure: ${SESSION_COOKIE_SECURE:false}   # set to true when the site is served over HTTPS
+  error:
+    include-message: never
+    include-stacktrace: never
+
+aquasense:
+  security:
+    bcrypt-strength: 12             # 4-16; higher = slower and harder to crack
+    max-failed-logins: 5            # wrong passwords before a temporary lock
+    lock-duration: 15m
+    admin-email: ${ADMIN_EMAIL:}    # optional: first administrator, created at startup
+    admin-password: ${ADMIN_PASSWORD:}
+  ml:
+    base-url: ${ML_SERVICE_URL:http://localhost:8000}
+    api-key: ${ML_API_KEY}
+    connect-timeout: 2s
+    read-timeout: 30s
+  storage:
+    upload-dir: ${UPLOAD_DIR:./data/uploads}
+
+logging:
+  level:
+    com.aquasense: INFO

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Urban Water & Flood Management</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/overrides.css">
+</head><body>
+<script>if(['dashboard','demand','flood','water','profile'].includes((location.hash||'').slice(1))){document.body.classList.add('auth-checking');setTimeout(function(){document.body.classList.remove('auth-checking')},4000)}</script>
+<div class="topbar"><span>Bengaluru (Greater Bengaluru Authority area) · Water &amp; flood management · Student project, not an official GBA or BWSSB service</span><div><a href="#features">Features</a><a href="#flood">Flood detection</a><a href="#demand">Water demand</a></div></div>
+<nav><b><span>💧</span><span>Aqua<em>Sense</em> City</span></b><span title="Dashboard, map and incident figures are seeded sample data, not official figures." style="font-size:10px;color:#fbbf24;border:1px solid #fbbf24;border-radius:20px;padding:3px 7px;white-space:nowrap">SAMPLE DATA</span><a href="#home">Home</a><a href="#dashboard">Dashboard</a><a href="#demand">Water Demand</a><a href="#flood">Flood Detection</a><a href="#water">City Map</a><a href="#profile" id="profileNav" style="display:none">My Profile</a><a class="report" href="#flood">Report flooding</a><button class="btn gh" id="authOpen" type="button" style="padding:7px 14px">Sign in</button><button class="btn gh" id="headerLogout" type="button" style="padding:7px 14px;display:none">Sign out</button></nav>
+<div id="serverStatus" role="status"><div class="server-toast" hidden><span></span> <button type="button" data-act="retry">Retry</button> <button type="button" data-act="close" aria-label="Dismiss">✕</button></div></div>
+
+<section class="pg" id="home"><div class="hero"><div class="hero-bg" aria-hidden="true"><div class="hs"></div><div class="hs"></div></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Previous photo">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Next photo">›</button><div class="hero-dots" id="heroDots"></div><div class="hero-credit" id="heroCredit"></div><div class="t">
+<h1>Smart Urban Water &amp; Flood Management</h1>
+<p>One control centre to forecast locality-level water demand, detect urban flooding from images, and guide citizens to the nearest drinking-water point.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#dashboard">Explore Dashboard</a><a class="btn gh" href="#features">Explore Features</a></div></div></div>
+<div class="wrap" id="features" style="scroll-margin-top:70px"><div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+<a href="#demand" style="text-decoration:none;color:inherit" class="card"><h3>📈 Demand Prediction</h3><p class="sub">Forecast shortages and tanker needs per locality.</p></a>
+<a href="#flood" style="text-decoration:none;color:inherit" class="card"><h3>🌊 Flood Detection</h3><p class="sub">Upload field photos, scan, log reports and raise alerts.</p></a>
+<a href="#water" style="text-decoration:none;color:inherit" class="card"><h3>🚰 Water Locator</h3><p class="sub">Find available drinking-water points on a live-style map.</p></a></div></div></section>
+
+<section class="pg" id="dashboard"><div class="wrap"><h2>City Control Dashboard</h2><p class="sub">Greater Bengaluru, Karnataka · <span id="stamp"></span></p>
+<div class="demo">Seeded sample data (dated 2026-11-14): populations, demand, supply, incidents and water points are illustrative, not official GBA or BWSSB figures. Alerts you create are saved in this browser.</div>
+<div class="row" style="max-width:520px;margin-bottom:16px"><div><label for="dw">Locality</label><select id="dw"></select></div><div><label for="dd">Date</label><input id="dd" type="date"></div></div>
+<div class="grid g4"><div class="card kpi"><small>Sample localities</small><div class="n" id="k1">0</div></div><div class="card kpi"><small>Water demand (ML/day)</small><div class="n" id="k2">0</div></div><div class="card kpi"><small><span class="dot" style="color:var(--bad)"></span>Active flood incidents</small><div class="n" id="k3">0</div></div><div class="card kpi"><small>Drinking-water points</small><div class="n" id="k4">0</div></div><div class="card kpi"><small>Localities with shortage</small><div class="n" id="k5" style="color:var(--wa)">0</div></div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><b id="t1"></b><canvas id="c1"></canvas></div><div class="card"><b>Monthly rainfall, approximate Bengaluru climatology (mm)</b><canvas id="c2"></canvas></div>
+<div class="card"><b id="t3"></b><canvas id="c3"></canvas></div><div class="card"><b>Flood incidents by severity</b><canvas id="c4" style="max-height:260px"></canvas></div>
+<div class="card"><b>Water point availability</b><canvas id="c5" style="max-height:260px"></canvas></div><div class="card"><b>Alert center <span class="tag">DEMO</span></b><div class="hist alc" id="ac"></div></div></div></div></section>
+
+<section class="pg" id="demand"><div class="wrap"><h2>AI Water Demand Prediction</h2><p class="sub">Enter locality conditions and forecast tomorrow’s demand.</p>
+<div class="demo">Sign in to forecast. The bundled training data is synthetic, so forecasts must not be used for real water-supply decisions.</div>
+<div class="grid g2"><div class="card"><div class="row"><div><label for="ward">Locality</label><select id="ward"></select></div><div><label for="pop">Population</label><input id="pop" type="number" value="120000"></div>
+<div><label for="hist">Historical consumption (ML/day)</label><input id="hist" type="number" value="15.8" step=".1"></div><div><label for="prev">Previous demand (ML/day)</label><input id="prev" type="number" value="16" step=".1"></div><div><label for="supply">Estimated supply (ML/day)</label><input id="supply" type="number" value="14" step=".1"></div>
+<div><label for="rain">Rainfall (mm)</label><input id="rain" type="number" value="2"></div><div><label for="temp">Temperature (°C)</label><input id="temp" type="number" value="33"></div>
+<div><label for="mon">Month</label><select id="mon"></select></div><div><label for="dow">Day of week</label><select id="dow"></select></div></div>
+<p><button class="btn" id="go">Predict Water Demand</button></p></div>
+<div class="card" id="out" aria-live="polite" tabindex="-1"><b>Result <span class="tag">DEMO</span></b><p class="sub">Run a prediction to see results.</p></div></div></div></section>
+
+<section class="pg" id="flood"><div class="wrap"><h2>AI Flood Detection</h2><p class="sub">Upload a street-level photo for scanning.</p>
+<div class="demo">Image scanning on this page uses a simple colour heuristic, not a trained AI model. Results are indicative only and must not be used for emergency decisions.</div>
+<div class="card" style="margin-bottom:16px"><b>Incident register <span class="tag">SIMULATED</span></b><div class="row" style="max-width:440px"><select id="fs" aria-label="Filter incidents by status"><option value="all">All incidents</option><option>Active</option><option>Resolved</option></select><select id="fv" aria-label="Filter incidents by severity"><option value="all">All severities</option><option>High</option><option>Medium</option><option>Low</option></select></div><div class="hist" id="inc"></div></div>
+<div class="grid g2"><div class="card"><div class="drop" id="drop" role="button" tabindex="0">Drag &amp; drop an image here, or click to browse</div><input id="file" aria-label="Upload a street photo" type="file" accept="image/*" hidden>
+<div class="pv" id="pv"><img id="img" alt="Uploaded preview"><div class="scan" id="scan"></div></div>
+<label for="loc">Location</label><input id="loc" placeholder="e.g. Silk Board Junction, Hosur Road">
+<div id="fr" style="margin-top:12px"></div></div>
+<div class="card"><b>Flood report history</b><div class="hist" id="fh"><div style="color:var(--mu)">No reports yet.</div></div>
+<hr style="border-color:var(--line)"><b>Create alert</b><label for="sev">Severity</label><select id="sev"><option>Advisory</option><option>Warning</option><option>Critical</option></select>
+<label for="am">Message</label><input id="am" maxlength="120" placeholder="Water logging on main road"><p><button class="btn" id="al">Create Alert</button></p><div id="alo" class="hist alc"></div></div></div></div></section>
+
+<section class="pg" id="water"><div class="wrap"><h2>Bengaluru City Map</h2><p class="sub">Water points, supply nodes, flood areas, shortages and incidents on one map.</p>
+<div class="demo">Seeded sample data: coordinates are approximate; water points and incidents are simulated, not verified public facilities or live reports.</div>
+<div class="demo" id="tn">Map: the official OpenStreetMap embed (standard Mapnik tiles, no API key) with AquaSense markers drawn on top. Drag the map to pan and use + / − to zoom; the embed reloads at each new view. Marker positions are calculated from the view, so they are approximate relative to the street map.</div>
+<div class="grid split"><div class="card"><div class="row"><div><input id="q" aria-label="Search a locality" list="dl" placeholder="Search a locality…"><datalist id="dl"></datalist></div><div><select id="pf" aria-label="Filter water points by status"><option value="all">All water points</option><option>Available</option><option>Low Availability</option><option>Temporarily Unavailable</option></select></div></div>
+<div class="chips" id="ly" style="margin:10px 0"></div><div id="lm"><div id="mv"><iframe id="osm" title="OpenStreetMap" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><div id="mk"></div></div><div class="mz"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div></div><div class="mapnote"><a id="osmlink" target="_blank" rel="noopener" href="https://www.openstreetmap.org/">View larger map on openstreetmap.org</a></div><div class="lg">Key: <i style="background:#34d399"></i>Available<i style="background:#fbbf24"></i>Low<i style="background:#f87171"></i>Unavailable<i style="background:#0a2650;border:2px solid #22d3ee"></i>Locality supply node<i style="background:#ef4444"></i>Flood area</div></div>
+<div class="card" id="info"><b>Details</b><p class="sub">Select a location from the list.</p></div></div></div></section>
+
+
+<section class="pg" id="profile"><div class="wrap"><div class="profile-head"><div><span class="eyebrow">PERSONAL SPACE</span><h2>My Profile</h2><p class="sub">Your account is stored on the AquaSense server. Your profile, reports and alerts are visible only to you (administrators can see account details for support).</p><p class="sub"><span id="profileRole"></span> <span id="profileSince"></span></p></div><div class="avatar" id="profileAvatar" aria-hidden="true">A</div></div>
+<div id="profileLoadError" class="auth-message" role="alert"></div>
+<div class="grid g2">
+<div class="card"><h3>Account details</h3>
+<label for="profileName">Display name</label><input id="profileName" maxlength="80" placeholder="Your name" autocomplete="name"><div class="field-error" id="errProfileName"></div>
+<label for="profileEmail">Email address (cannot be changed here)</label><input id="profileEmail" type="email" disabled>
+<label for="profileBio">About me</label><textarea id="profileBio" rows="3" maxlength="240" placeholder="Add a short introduction"></textarea>
+<label for="profileSeverity">Show me alerts of severity</label><select id="profileSeverity"><option value="LOW">Low and above</option><option value="MODERATE">Moderate and above</option><option value="HIGH">High and above</option><option value="SEVERE">Severe only</option></select>
+<p class="sub">Choosing a preferred locality is not available on this screen yet.</p>
+<p><button class="btn" id="saveProfile" type="button">Save profile</button></p><div id="profileStatus" class="sub" role="status" aria-live="polite"></div></div>
+<div class="card"><h3>Change password</h3>
+<label for="pwCurrent">Current password</label><input id="pwCurrent" type="password" autocomplete="current-password" maxlength="128"><div class="field-error" id="errCurrentPw"></div>
+<label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" maxlength="128"><div class="field-error" id="errNewPw"></div>
+<label for="pwConfirm">Confirm new password</label><input id="pwConfirm" type="password" autocomplete="new-password" maxlength="128"><div class="field-error" id="errConfirmPw"></div>
+<p class="sub">At least 10 characters with a lowercase letter, an uppercase letter and a digit.</p>
+<p><button class="btn" id="changePassword" type="button">Change password</button></p><div id="passwordStatus" class="sub" role="status" aria-live="polite"></div></div>
+<div class="card"><h3>Your AquaSense activity</h3><div class="profile-stats"><div><b id="myAlertCount">0</b><small>My alerts</small></div><div><b id="myReportCount">0</b><small>My reports</small></div></div><button class="btn gh" id="profileLogout" type="button">Sign out</button></div>
+<div class="card"><h3>My reports</h3><ul class="item-list" id="myReportsList"></ul></div>
+<div class="card"><h3>My alerts</h3><ul class="item-list" id="myAlertsList"></ul></div>
+<div class="card" id="adminCard" style="display:none"><h3>Administration: users</h3><p class="sub">Only administrators can see this. The server checks your role on every request.</p><div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="adminUsersBody"></tbody></table></div><div id="adminStatus" class="sub" role="status" aria-live="polite"></div></div>
+</div></div></section>
+
+<div id="authModal" class="auth-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-card card"><button class="x" id="authClose" type="button" aria-label="Close">✕</button><div class="auth-brand">💧 <span>AquaSense City</span></div><div class="auth-tabs"><button id="tabLogin" class="active" type="button">Sign in</button><button id="tabSignup" type="button">Create account</button></div><h2 id="authTitle">Welcome back</h2><p class="sub" id="authSubtitle">Sign in to access your personal AquaSense workspace.</p>
+<form id="authForm" novalidate><div id="authBanner" class="auth-message" role="alert"></div>
+<div id="authNameWrap" style="display:none"><label for="authName">Full name</label><input id="authName" autocomplete="name" placeholder="Enter your name" maxlength="80"><div class="field-error" id="errName"></div></div>
+<label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="190"><div class="field-error" id="errEmail"></div>
+<label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" maxlength="128"><div class="field-error" id="errPassword"></div>
+<ul class="pw-rules" id="pwRules" style="display:none" aria-label="Password requirements"><li data-rule="len">At least 10 characters</li><li data-rule="lower">A lowercase letter</li><li data-rule="upper">An uppercase letter</li><li data-rule="digit">A digit</li></ul>
+<div id="authConfirmWrap" style="display:none"><label for="authConfirm">Confirm password</label><input id="authConfirm" type="password" autocomplete="new-password" maxlength="128"><div class="field-error" id="errConfirm"></div></div>
+<button class="btn auth-submit" id="authSubmit" type="submit">Sign in</button></form>
+<p class="auth-foot">Your account is stored on the AquaSense server. Passwords are saved only as salted hashes. Use a password you do not use anywhere else.</p></div></div>
+<script src="js/app/core.js"></script>
+<script src="js/app/hero.js"></script>
+<script src="js/app/router.js"></script>
+<script src="js/app/data.js"></script>
+<script src="js/app/alerts.js"></script>
+<script src="js/app/dashboard.js"></script>
+<script src="js/app/demand.js"></script>
+<script src="js/app/flood.js"></script>
+<script src="js/app/map.js"></script>
+<script src="js/app/main.js"></script>
+<script src="js/api.js"></script>
+<script src="js/status.js"></script>
+<script src="js/reference.js"></script>
+<script src="js/auth/dom.js"></script>
+<script src="js/auth/profile.js"></script>
+<script src="js/auth.js"></script>
+<footer style="text-align:center;padding:22px;color:var(--mu);font-size:12px">AquaSense City · Accounts and profiles are stored on the server (MySQL) · Water-demand predictions use the trained ML API when signed in; dashboard, map, alerts and flood-report widgets still include SAMPLE/demo data. Internet is needed for external libraries, map tiles, weather and photo backgrounds.</footer></body></html>
+

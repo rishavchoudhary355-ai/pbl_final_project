@@ -1,0 +1,19 @@
+# Used by the *IT database tests (@ActiveProfiles("test")).
+# They run against a SEPARATE database, so your real data in "aquasense" is never touched.
+# DB_USERNAME / DB_PASSWORD still come from your .env file.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:mysql://localhost:3306/aquasense_test?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+
+aquasense:
+  ml:
+    # Not used by the database tests, but the property class requires a value.
+    api-key: test-key
+    base-url: http://localhost:8000
+
+  security:
+    bcrypt-strength: 4        # fast hashing for tests only (production uses 12)
+    max-failed-logins: 5
+    lock-duration: 15m
+    admin-email: ""          # tests never auto-create an administrator
+    admin-password: ""

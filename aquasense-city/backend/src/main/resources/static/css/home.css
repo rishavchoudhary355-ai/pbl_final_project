@@ -1,0 +1,32 @@
+/* Home page + header (government-portal style): top info bar, white navigation, full-bleed photo hero with auto-changing background */
+:root{--forest:#14532d;--emerald:#059669;--charcoal:#1f2937}
+.topbar{background:var(--forest);color:#d9efe2;font:500 13px/1 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px max(18px,5vw)}
+.topbar a{color:#d9efe2;text-decoration:none;margin-left:22px}.topbar a:hover{color:#fff;text-decoration:underline}.topbar span{opacity:.92}
+nav{background:#fff!important;border-bottom:1px solid #e5e7eb!important;gap:4px;padding:12px max(18px,5vw)!important;backdrop-filter:none;font-family:Inter,system-ui,sans-serif}
+nav b{font:800 21px/1 Manrope,Inter,sans-serif;color:var(--forest)!important;display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+nav b em{font-style:normal;color:var(--emerald)}
+nav a{color:var(--charcoal)!important;font-weight:500;padding:8px 12px!important;border-radius:0!important}
+nav a:hover{background:none!important;color:var(--emerald)!important}
+nav a.on{background:none!important;color:var(--emerald)!important;box-shadow:inset 0 -2px 0 var(--emerald)}
+nav a.report{border:1.5px solid var(--forest);color:var(--forest)!important;border-radius:3px!important;padding:9px 16px!important;margin:0 8px 0 10px;font-weight:600}
+nav a.report:hover{background:var(--forest)!important;color:#fff!important}
+nav .btn.gh{background:#fff!important;color:var(--charcoal)!important;border:1px solid #d1d5db!important;border-radius:3px!important;box-shadow:none;font-weight:600;padding:8px 14px!important;white-space:nowrap}
+nav .btn.gh:hover{border-color:var(--emerald)!important;color:var(--emerald)!important;transform:none}
+.hero{height:calc(100vh - 104px);min-height:520px;background:#14301f}
+.hero::before{display:none!important}
+.hero-bg{position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,#14301f,#0f3d2e)}
+.hs{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;will-change:opacity}
+.hs.on{opacity:1}
+.hero::after{z-index:1!important;background:linear-gradient(90deg,rgba(15,35,26,.82),rgba(15,35,26,.45) 55%,rgba(15,35,26,.12)),linear-gradient(0deg,rgba(15,35,26,.45),transparent 45%)!important}
+.hero .t{z-index:2;max-width:900px;padding:0 max(72px,7vw)}
+.hero h1{font:800 clamp(36px,5.6vw,68px)/1.06 Manrope,Inter,sans-serif;letter-spacing:-.02em;color:#fff;background:none;-webkit-text-fill-color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35);margin:0 0 18px}
+.hero p{font:400 clamp(16px,1.6vw,20px)/1.55 Inter,system-ui,sans-serif;color:#e6f2ea;max-width:640px}
+.hero .btn{border-radius:3px;background:var(--emerald);color:#fff;box-shadow:none;font:600 16px Inter,sans-serif;padding:15px 28px}
+.hero .btn:hover{background:#047857;transform:none}.hero .btn.gh{background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff}.hero .btn.gh:hover{background:rgba(255,255,255,.14)}
+.hero-arrow{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:46px;height:64px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0}
+.hero-arrow:hover{background:rgba(0,0,0,.5)}.hero-arrow.prev{left:0;border-radius:0 4px 4px 0}.hero-arrow.next{right:0;border-radius:4px 0 0 4px}
+.hero-dots{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;display:flex;gap:8px}
+.hero-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer}.hero-dots button.on{background:#fff;transform:scale(1.25)}
+.hero-credit{position:absolute;right:14px;bottom:8px;left:14px;text-align:right;z-index:3;font:11px Inter,sans-serif;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.6)}.hero-credit a{color:inherit}
+@media(max-width:700px){.topbar a{display:none}.topbar{padding:9px 16px}.hero .t{padding:0 20px 0 56px}.hero-arrow{width:34px;height:52px}nav a.report{display:none}}
+@media(prefers-reduced-motion:reduce){.hs{transition:none}}

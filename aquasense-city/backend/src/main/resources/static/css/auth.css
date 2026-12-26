@@ -1,0 +1,25 @@
+/* Styles for the sign-in dialog, profile page and server notices. Uses the page's existing colour variables. */
+.field-error{color:var(--bad);font-size:13px;margin:4px 0 0}
+.field-error:empty{display:none}
+input.invalid,textarea.invalid{border-color:var(--bad)!important}
+.auth-message.err{color:var(--bad)}
+.auth-message.ok{color:var(--ok)}
+.auth-message:empty{display:none}
+.pw-rules{list-style:none;padding:0;margin:8px 0 12px;font-size:13px;color:var(--mu)}
+.pw-rules li::before{content:'○ '}
+.pw-rules li.ok{color:var(--ok)}
+.pw-rules li.ok::before{content:'✓ '}
+.server-toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--bg2);border:1px solid var(--wa);border-radius:10px;padding:10px 14px;font-size:14px;max-width:calc(100% - 32px)}
+.server-toast button{margin-left:8px;cursor:pointer}
+.server-toast[hidden]{display:none}
+.auth-checking .pg.on{visibility:hidden}
+.item-list{list-style:none;padding:0;margin:0}
+.item-list li{padding:9px 0;border-bottom:1px solid var(--line)}
+.item-list li:last-child{border-bottom:0}
+.item-list small{color:var(--mu);display:block}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mu);margin-left:6px}
+.badge.warn{border-color:var(--wa);color:var(--wa)}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px}
+.admin-table th,.admin-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.empty-note{color:var(--mu);font-size:14px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}

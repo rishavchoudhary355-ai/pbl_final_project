@@ -1,0 +1,25 @@
+# secrets and local config
+.env
+# Java / Maven
+backend/target/
+backend/data/
+*.class
+# IDE
+.idea/
+.vscode/
+*.iml
+# Python
+ml-service/.venv/
+**/__pycache__/
+.pytest_cache/
+*.py[cod]
+node_modules/
+*.log
+# trained model files are generated locally
+ml-service/models/*
+!ml-service/models/.gitkeep
+!ml-service/data/
+!ml-service/data/demo_training.json
+# uploads
+data/
+e2e/node_modules/

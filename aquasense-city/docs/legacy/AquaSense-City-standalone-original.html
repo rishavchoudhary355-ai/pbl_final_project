@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Urban Water & Flood Management</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#040d1f;--bg2:#0a1f3f;--glass:rgba(255,255,255,.07);--line:rgba(120,220,255,.2);--tx:#e8f6ff;--mu:#8fb3cc;--cy:#22d3ee;--bl:#3b82f6;--ok:#34d399;--wa:#fbbf24;--bad:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eaf4fb;--bg2:#cfe6f7;--glass:rgba(255,255,255,.65);--line:rgba(10,80,140,.2);--tx:#06223d;--mu:#44627a}.demo{color:#92400e}}
+:root[data-theme="dark"]{--bg:#040d1f;--bg2:#0a1f3f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,var(--bg2),var(--bg));color:var(--tx);font:15px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;align-items:center;padding:10px 18px;backdrop-filter:blur(16px);background:var(--glass);border-bottom:1px solid var(--line);overflow-x:auto}
+nav b{margin-right:auto;white-space:nowrap;color:var(--cy)}nav a{color:var(--mu);text-decoration:none;padding:7px 13px;border-radius:99px;white-space:nowrap;font-size:14px}
+nav a.on,nav a:hover{background:linear-gradient(135deg,var(--cy),var(--bl));color:#031024}
+.pg{display:none}.pg.on{display:block;animation:in .5s ease}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+h2{font-size:28px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 20px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,20,60,.35);transition:transform .3s}
+.card:hover{transform:translateY(-3px)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--wa);color:var(--wa);margin-left:6px;vertical-align:middle}
+.kpi .n{font-size:34px;font-weight:700;color:var(--cy)}.kpi small{color:var(--mu)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;box-shadow:0 0 10px currentColor;animation:pu 2s infinite}@keyframes pu{50%{opacity:.4}}
+.hero{position:relative;height:calc(100vh - 56px);min-height:560px;overflow:hidden;color:#e8f6ff;background:#040d1f}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7vw;max-width:880px}
+.hero h1{font-size:clamp(34px,6vw,70px);line-height:1.05;margin:0 0 16px;background:linear-gradient(120deg,#fff,#22d3ee 60%,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(34,211,238,.3)}
+.hero p{color:#a8cfe6;font-size:18px;max-width:600px}
+.btn{border:0;cursor:pointer;padding:13px 26px;border-radius:99px;font-weight:700;font-size:15px;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#031024;box-shadow:0 0 28px rgba(34,211,238,.45);text-decoration:none;display:inline-block;transition:transform .2s}
+.btn:hover{transform:scale(1.05)}.btn.gh{background:rgba(255,255,255,.08);color:#e8f6ff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+input,select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,30,70,.25);color:var(--tx);font:inherit}
+select option{color:#000}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{font-size:30px;font-weight:700;color:var(--cy)}.pill{padding:3px 12px;border-radius:99px;font-weight:700;color:#031024}
+.drop{border:2px dashed var(--cy);border-radius:16px;padding:30px;text-align:center;cursor:pointer;color:var(--mu)}
+.drop.ov{background:rgba(34,211,238,.1)}
+.pv{position:relative;display:none;margin-top:12px;border-radius:12px;overflow:hidden}.pv img{width:100%;display:block;max-height:300px;object-fit:cover}
+.scan{position:absolute;left:0;right:0;height:50px;background:linear-gradient(transparent,rgba(34,211,238,.6),transparent);animation:sc 1.2s linear infinite;display:none}@keyframes sc{from{top:-50px}to{top:100%}}
+.hist div{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+#map{width:100%;height:auto;aspect-ratio:600/420;border-radius:14px;background:radial-gradient(circle at 40% 40%,#0c3358,#061a33);border:1px solid var(--line)}
+.chips button{background:var(--glass);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:5px 12px;margin:0 4px 4px 0;cursor:pointer}.chips button.on{background:var(--cy);color:#031024}
+.demo{background:rgba(251,191,36,.1);border:1px solid var(--wa);color:var(--wa);padding:8px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
+a.lnk{color:var(--cy)}
+/* Map section (OpenStreetMap embed) */
+#lm{height:480px;border-radius:14px;border:1px solid var(--line)}#lm{position:relative;overflow:hidden;touch-action:none;cursor:grab}#lm:active{cursor:grabbing}#mv,#mk{position:absolute;inset:0}#lm iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}#mk svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.mk{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 0 10px rgba(0,0,0,.45)}.mk.ring{box-shadow:none;pointer-events:none;cursor:grab}.mk.ring.hit{pointer-events:auto;cursor:pointer}.mk.inc{box-shadow:0 0 14px rgba(0,0,0,.5)}.pin{position:absolute;transform:translate(-50%,-100%);font-size:22px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.mz{position:absolute;top:10px;left:10px;z-index:5;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.5)}.mz button{width:30px;height:30px;border:0;background:#fff;color:#243746;font:600 18px/30px system-ui;cursor:pointer;padding:0}.mz button+button{border-top:1px solid #ccc}.mz button:hover{background:#f0f4f7}.mapnote{font-size:12px;color:var(--mu);margin-top:6px}.mapnote a{color:var(--cy)}
+#ml{max-height:430px;overflow:auto}.loc{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--tx);padding:8px 2px;cursor:pointer;font:inherit;font-size:13px}.loc:hover{background:rgba(34,211,238,.08)}.loc i{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid #fff}.loc small{color:var(--mu);display:block}
+.lg{font-size:12px;color:var(--mu);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}@media(max-width:820px){#lm{height:380px}}
+html,body{overflow-x:clip}.card{min-width:0;box-shadow:0 12px 40px rgba(0,20,60,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(600px 400px at 15% 20%,rgba(34,211,238,.12),transparent),radial-gradient(700px 500px at 90% 80%,rgba(59,130,246,.14),transparent)}
+h2{letter-spacing:-.02em;background:linear-gradient(90deg,var(--tx),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .n{font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(34,211,238,.4)}.kpi{cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}.drop:hover{background:rgba(34,211,238,.08)}
+.split{grid-template-columns:2fr 1fr}@media(max-width:820px){.split{grid-template-columns:1fr}.hero .t{padding:0 20px}.wrap{padding:20px 14px 48px}}
+.pl{animation:pu 2.5s infinite}.x{background:none;border:0;color:var(--mu);cursor:pointer;float:right}.hero h1{text-shadow:0 4px 30px rgba(0,0,0,.4)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* AquaSense photographic hero rotation */
+.hero{background:#07182b}.hero::before{opacity:.12}.hero.photo-ready::before{opacity:.62}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--hero-photo,none);background-size:cover;background-position:center;opacity:.48;transition:opacity .65s ease,background-image .6s ease}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(3,12,25,.94),rgba(3,12,25,.52) 58%,rgba(3,12,25,.3)),linear-gradient(0deg,rgba(3,12,25,.55),transparent 65%)}
+.hero canvas{z-index:1;opacity:.5}.hero .t{z-index:2}
+@media(prefers-reduced-motion:reduce){.hero::before{transition:none}}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style id="home-theme">
+/* Home page + header (government-portal style): top info bar, white navigation, full-bleed photo hero with auto-changing background */
+:root{--forest:#14532d;--emerald:#059669;--charcoal:#1f2937}
+.topbar{background:var(--forest);color:#d9efe2;font:500 13px/1 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px max(18px,5vw)}
+.topbar a{color:#d9efe2;text-decoration:none;margin-left:22px}.topbar a:hover{color:#fff;text-decoration:underline}.topbar span{opacity:.92}
+nav{background:#fff!important;border-bottom:1px solid #e5e7eb!important;gap:4px;padding:12px max(18px,5vw)!important;backdrop-filter:none;font-family:Inter,system-ui,sans-serif}
+nav b{font:800 21px/1 Manrope,Inter,sans-serif;color:var(--forest)!important;display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+nav b em{font-style:normal;color:var(--emerald)}
+nav a{color:var(--charcoal)!important;font-weight:500;padding:8px 12px!important;border-radius:0!important}
+nav a:hover{background:none!important;color:var(--emerald)!important}
+nav a.on{background:none!important;color:var(--emerald)!important;box-shadow:inset 0 -2px 0 var(--emerald)}
+nav a.report{border:1.5px solid var(--forest);color:var(--forest)!important;border-radius:3px!important;padding:9px 16px!important;margin:0 8px 0 10px;font-weight:600}
+nav a.report:hover{background:var(--forest)!important;color:#fff!important}
+nav .btn.gh{background:#fff!important;color:var(--charcoal)!important;border:1px solid #d1d5db!important;border-radius:3px!important;box-shadow:none;font-weight:600;padding:8px 14px!important;white-space:nowrap}
+nav .btn.gh:hover{border-color:var(--emerald)!important;color:var(--emerald)!important;transform:none}
+.hero{height:calc(100vh - 104px);min-height:520px;background:#14301f}
+.hero::before{display:none!important}
+.hero-bg{position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,#14301f,#0f3d2e)}
+.hs{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;will-change:opacity}
+.hs.on{opacity:1}
+.hero::after{z-index:1!important;background:linear-gradient(90deg,rgba(15,35,26,.82),rgba(15,35,26,.45) 55%,rgba(15,35,26,.12)),linear-gradient(0deg,rgba(15,35,26,.45),transparent 45%)!important}
+.hero .t{z-index:2;max-width:900px;padding:0 max(72px,7vw)}
+.hero h1{font:800 clamp(36px,5.6vw,68px)/1.06 Manrope,Inter,sans-serif;letter-spacing:-.02em;color:#fff;background:none;-webkit-text-fill-color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35);margin:0 0 18px}
+.hero p{font:400 clamp(16px,1.6vw,20px)/1.55 Inter,system-ui,sans-serif;color:#e6f2ea;max-width:640px}
+.hero .btn{border-radius:3px;background:var(--emerald);color:#fff;box-shadow:none;font:600 16px Inter,sans-serif;padding:15px 28px}
+.hero .btn:hover{background:#047857;transform:none}.hero .btn.gh{background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff}.hero .btn.gh:hover{background:rgba(255,255,255,.14)}
+.hero-arrow{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:46px;height:64px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0}
+.hero-arrow:hover{background:rgba(0,0,0,.5)}.hero-arrow.prev{left:0;border-radius:0 4px 4px 0}.hero-arrow.next{right:0;border-radius:4px 0 0 4px}
+.hero-dots{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;display:flex;gap:8px}
+.hero-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer}.hero-dots button.on{background:#fff;transform:scale(1.25)}
+.hero-credit{position:absolute;right:14px;bottom:8px;left:14px;text-align:right;z-index:3;font:11px Inter,sans-serif;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.6)}.hero-credit a{color:inherit}
+@media(max-width:700px){.topbar a{display:none}.topbar{padding:9px 16px}.hero .t{padding:0 20px 0 56px}.hero-arrow{width:34px;height:52px}nav a.report{display:none}}
+@media(prefers-reduced-motion:reduce){.hs{transition:none}}
+</style>
+</head><body>
+<div class="topbar"><span>Bengaluru · Smart urban water &amp; flood management</span><div><a href="#features">Features</a><a href="#flood">Flood detection</a><a href="#demand">Water demand</a></div></div>
+<nav><b><span>💧</span><span>Aqua<em>Sense</em> City</span></b><span style="font-size:10px;color:#fbbf24;border:1px solid #fbbf24;border-radius:20px;padding:3px 7px;white-space:nowrap">STANDALONE EDITION</span><a href="#home">Home</a><a href="#dashboard">Dashboard</a><a href="#demand">Water Demand</a><a href="#flood">Flood Detection</a><a href="#water">City Map</a><a href="#profile" id="profileNav" style="display:none">My Profile</a><a class="report" href="#flood">Report flooding</a><button class="btn gh" id="authOpen" style="padding:7px 14px">Sign in</button></nav>
+
+<section class="pg" id="home"><div class="hero"><div class="hero-bg" aria-hidden="true"><div class="hs"></div><div class="hs"></div></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Previous photo">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Next photo">›</button><div class="hero-dots" id="heroDots"></div><div class="hero-credit" id="heroCredit"></div><div class="t">
+<h1>Smart Urban Water &amp; Flood Management</h1>
+<p>One control centre to forecast ward-level water demand, detect urban flooding from images, and guide citizens to the nearest drinking-water point.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#dashboard">Explore Dashboard</a><a class="btn gh" href="#features">Explore Features</a></div></div></div>
+<div class="wrap" id="features" style="scroll-margin-top:70px"><div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+<a href="#demand" style="text-decoration:none;color:inherit" class="card"><h3>📈 Demand Prediction</h3><p class="sub">Forecast shortages and tanker needs per ward.</p></a>
+<a href="#flood" style="text-decoration:none;color:inherit" class="card"><h3>🌊 Flood Detection</h3><p class="sub">Upload field photos, scan, log reports and raise alerts.</p></a>
+<a href="#water" style="text-decoration:none;color:inherit" class="card"><h3>🚰 Water Locator</h3><p class="sub">Find available drinking-water points on a live-style map.</p></a></div></div></section>
+
+<section class="pg" id="dashboard"><div class="wrap"><h2>City Control Dashboard</h2><p class="sub">Bengaluru, Karnataka · <span id="stamp"></span></p>
+<div class="demo">Standalone edition: sample populations, demand, supply, incidents and water points are illustrative, not official BWSSB or BBMP figures. Alerts and reports are saved in this browser only.</div>
+<div class="row" style="max-width:520px;margin-bottom:16px"><div><label>Ward</label><select id="dw"></select></div><div><label>Date</label><input id="dd" type="date"></div></div>
+<div class="grid g4"><div class="card kpi"><small>Monitored wards</small><div class="n" id="k1">0</div></div><div class="card kpi"><small>Water demand (ML/day)</small><div class="n" id="k2">0</div></div><div class="card kpi"><small><span class="dot" style="color:var(--bad)"></span>Active flood incidents</small><div class="n" id="k3">0</div></div><div class="card kpi"><small>Drinking-water points</small><div class="n" id="k4">0</div></div><div class="card kpi"><small>Wards with shortage</small><div class="n" id="k5" style="color:var(--wa)">0</div></div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><b id="t1"></b><canvas id="c1"></canvas></div><div class="card"><b>Monthly rainfall, approximate Bengaluru climatology (mm)</b><canvas id="c2"></canvas></div>
+<div class="card"><b id="t3"></b><canvas id="c3"></canvas></div><div class="card"><b>Flood incidents by severity</b><canvas id="c4" style="max-height:260px"></canvas></div>
+<div class="card"><b>Water point availability</b><canvas id="c5" style="max-height:260px"></canvas></div><div class="card"><b>Alert center <span class="tag">DEMO</span></b><div class="hist alc" id="ac"></div></div></div></div></section>
+
+<section class="pg" id="demand"><div class="wrap"><h2>AI Water Demand Prediction</h2><p class="sub">Enter ward conditions and forecast tomorrow’s demand.</p>
+<div class="demo">Standalone calculation: forecasts use an illustrative rule-based formula in this page. No trained ML model or live municipal data is connected.</div>
+<div class="grid g2"><div class="card"><div class="row"><div><label>Ward / area</label><select id="ward"></select></div><div><label>Population</label><input id="pop" type="number" value="120000"></div>
+<div><label>Historical consumption (ML/day)</label><input id="hist" type="number" value="15.8" step=".1"></div><div><label>Previous demand (ML/day)</label><input id="prev" type="number" value="16" step=".1"></div><div><label>Estimated supply (ML/day)</label><input id="supply" type="number" value="14" step=".1"></div>
+<div><label>Rainfall (mm)</label><input id="rain" type="number" value="2"></div><div><label>Temperature (°C)</label><input id="temp" type="number" value="33"></div>
+<div><label>Month</label><select id="mon"></select></div><div><label>Day of week</label><select id="dow"></select></div></div>
+<p><button class="btn" id="go">Predict Water Demand</button></p></div>
+<div class="card" id="out" aria-live="polite"><b>Result <span class="tag">DEMO</span></b><p class="sub">Run a prediction to see results.</p></div></div></div></section>
+
+<section class="pg" id="flood"><div class="wrap"><h2>AI Flood Detection</h2><p class="sub">Upload a street-level photo for scanning.</p>
+<div class="demo">Standalone demo: image scanning uses a simple colour heuristic, not a trained AI model. Results are indicative only and must not be used for emergency decisions.</div>
+<div class="card" style="margin-bottom:16px"><b>Incident register <span class="tag">SIMULATED</span></b><div class="row" style="max-width:440px"><select id="fs"><option value="all">All incidents</option><option>Active</option><option>Resolved</option></select><select id="fv"><option value="all">All severities</option><option>High</option><option>Medium</option><option>Low</option></select></div><div class="hist" id="inc"></div></div>
+<div class="grid g2"><div class="card"><div class="drop" id="drop" role="button" tabindex="0">Drag &amp; drop an image here, or click to browse</div><input id="file" type="file" accept="image/*" hidden>
+<div class="pv" id="pv"><img id="img" alt="Uploaded preview"><div class="scan" id="scan"></div></div>
+<label>Location</label><input id="loc" placeholder="e.g. Silk Board Junction, Ward 150">
+<div id="fr" style="margin-top:12px"></div></div>
+<div class="card"><b>Flood report history</b><div class="hist" id="fh"><div style="color:var(--mu)">No reports yet.</div></div>
+<hr style="border-color:var(--line)"><b>Create alert</b><label>Severity</label><select id="sev"><option>Advisory</option><option>Warning</option><option>Critical</option></select>
+<label>Message</label><input id="am" maxlength="120" placeholder="Water logging on main road"><p><button class="btn" id="al">Create Alert</button></p><div id="alo" class="hist alc"></div></div></div></div></section>
+
+<section class="pg" id="water"><div class="wrap"><h2>Bengaluru City Map</h2><p class="sub">Water points, supply nodes, flood areas, shortages and incidents on one map.</p>
+<div class="demo">Sample data: coordinates are approximate. Water points and incidents are simulated, not verified public facilities or live reports. Custom alerts/reports are stored only in this browser.</div>
+<div class="demo" id="tn">Map: the official OpenStreetMap embed (standard Mapnik tiles, no API key) with AquaSense markers drawn on top. Drag the map to pan and use + / − to zoom; the embed reloads at each new view. Marker positions are calculated from the view, so they are approximate relative to the street map.</div>
+<div class="grid split"><div class="card"><div class="row"><div><input id="q" list="dl" placeholder="Search a locality…"><datalist id="dl"></datalist></div><div><select id="pf"><option value="all">All water points</option><option>Available</option><option>Low Availability</option><option>Temporarily Unavailable</option></select></div></div>
+<div class="chips" id="ly" style="margin:10px 0"></div><div id="lm"><div id="mv"><iframe id="osm" title="OpenStreetMap" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe><div id="mk"></div></div><div class="mz"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div></div><div class="mapnote"><a id="osmlink" target="_blank" rel="noopener" href="https://www.openstreetmap.org/">View larger map on openstreetmap.org</a></div><div class="lg">Key: <i style="background:#34d399"></i>Available<i style="background:#fbbf24"></i>Low<i style="background:#f87171"></i>Unavailable<i style="background:#0a2650;border:2px solid #22d3ee"></i>Ward supply node<i style="background:#ef4444"></i>Flood area</div></div>
+<div class="card" id="info"><b>Details</b><p class="sub">Select a location from the list.</p></div></div></div></section>
+
+
+<section class="pg" id="profile"><div class="wrap"><div class="profile-head"><div><span class="eyebrow">PERSONAL SPACE</span><h2>My Profile</h2><p class="sub">Your account details and activity are shown only in this signed-in browser session.</p></div><div class="avatar" id="profileAvatar">A</div></div><div class="grid g2"><div class="card"><h3>Account details</h3><label>Display name</label><input id="profileName" maxlength="60" placeholder="Your name"><label>Email address</label><input id="profileEmail" type="email" disabled><label>About me</label><textarea id="profileBio" rows="3" maxlength="240" placeholder="Add a short introduction"></textarea><p><button class="btn" id="saveProfile">Save profile</button></p><div id="profileStatus" class="sub" role="status"></div></div><div class="card"><h3>Your AquaSense activity</h3><div class="profile-stats"><div><b id="myAlertCount">0</b><small>My alerts</small></div><div><b id="myReportCount">0</b><small>My flood reports</small></div></div><p class="sub">Your saved alerts and flood reports are separated by account in this browser. They are not uploaded to a server.</p><button class="btn gh" id="profileLogout">Sign out</button></div></div></div></section>
+
+<div id="authModal" class="auth-modal" aria-hidden="true"><div class="auth-card card"><button class="x" id="authClose" aria-label="Close">✕</button><div class="auth-brand">💧 <span>AquaSense City</span></div><div class="auth-tabs"><button id="tabLogin" class="active">Sign in</button><button id="tabSignup">Create account</button></div><h2 id="authTitle">Welcome back</h2><p class="sub" id="authSubtitle">Sign in to access your personal city workspace.</p><div id="authNameWrap" style="display:none"><label>Full name</label><input id="authName" autocomplete="name" placeholder="Enter your name" maxlength="60"></div><label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8"><div id="authMessage" class="auth-message" role="status"></div><button class="btn auth-submit" id="authSubmit">Sign in</button><p class="auth-foot">This standalone version stores account data only in this browser. Do not use a password you use elsewhere.</p></div></div>
+<style>
+.auth-modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(2,8,20,.82);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:16px}.auth-modal.open{display:flex}.auth-card{width:min(460px,100%);max-height:92vh;overflow:auto;padding:28px!important;border-color:rgba(34,211,238,.3);box-shadow:0 25px 90px rgba(0,0,0,.55)}.auth-card h2{margin:20px 0 4px}.auth-brand{font-size:19px;font-weight:800;color:var(--cy);margin:6px 0 18px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px}.auth-tabs button{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--mu);font-weight:700;cursor:pointer}.auth-tabs button.active{background:linear-gradient(120deg,var(--cy),var(--bl));color:#031024}.auth-submit{width:100%;margin-top:18px}.auth-message{min-height:20px;margin-top:12px;font-size:13px;color:var(--wa)}.auth-foot{font-size:11px;color:var(--mu);margin-top:18px}.profile-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.eyebrow{color:var(--cy);font-size:11px;letter-spacing:.16em;font-weight:800}.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;color:#031024;background:linear-gradient(135deg,var(--cy),var(--bl));box-shadow:0 0 28px #22d3ee55}.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-stats div{padding:18px;border-radius:14px;background:rgba(34,211,238,.08);border:1px solid var(--line)}.profile-stats b{display:block;font-size:30px;color:var(--cy)}.profile-stats small{color:var(--mu)}textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,30,70,.25);color:var(--tx);font:inherit;resize:vertical}
+#lm{height:540px;background:#e8edf0;border-radius:16px;overflow:hidden}
+.hero::before{opacity:.62;background-position:center 48%}.hero::after{background:linear-gradient(90deg,rgba(2,10,22,.88),rgba(2,10,22,.38) 70%),linear-gradient(0deg,rgba(2,10,22,.55),transparent 70%)}
+@media(max-width:700px){.auth-card{padding:20px!important}#lm{height:420px}}
+</style>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cy='#22d3ee',bl='#3b82f6',RM=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let inited={};
+Chart.defaults.borderColor='rgba(120,220,255,.15)';
+const PHOTO_BASE="../../backend/src/main/resources/static/img/hero/",COMMONS="https://commons.wikimedia.org/wiki/",
+/* Real photographs of Bengaluru and other parts of Karnataka, from Wikimedia Commons (free-licensed; see each file page). Place copies in img/hero/ (scripts/download-hero-photos.ps1) to serve them locally. */
+HERO_PHOTOS=[
+ ['Vidhan_Souda_Karnataka.jpg','Vidhana Soudha, Bengaluru'],
+ ['Glasshouse_and_fountain_at_lalbagh.jpg','Lalbagh Botanical Garden, Bengaluru'],
+ ['Bangalore_Palace.jpg','Bangalore Palace, Bengaluru'],
+ ['Mysore_Palace_Morning.jpg','Mysore Palace, Mysuru'],
+ ['Brindavan_Gardens.JPG','Brindavan Gardens, Krishnarajasagara (Mandya)'],
+ ['Hampi_virupaksha_temple.jpg','Virupaksha Temple, Hampi (Vijayanagara)'],
+ ['Jog_Falls_05092016.jpg','Jog Falls, Sharavati river (Shivamogga)'],
+ ['NW_Ghats_Central_Harangi_Reservoir_Apr24_A7C_10575.jpg','Harangi Reservoir, Kodagu (Western Ghats)'],
+ ['Bhagamandala_Birdseye_View_Coorg_Feb24_A7C_09524.jpg','Bhagamandala, Kodagu'],
+ ['Shola_Grasslands_and_forests_in_the_Kudremukh_National_Park,_Western_Ghats,_Karnataka.jpg','Kudremukh, Chikkamagaluru (Western Ghats)']
+],srcs=k=>{const f=HERO_PHOTOS[k][0];return[PHOTO_BASE+f,COMMONS+'Special:FilePath/'+encodeURIComponent(f)+'?width=1920']};
+/* Home hero: crossfading photo slideshow (changes every 6 s, preloads the next photo, skips photos that fail to load, pauses when the tab is hidden, no autoplay under reduced motion) */
+const heroShow=(function(){const L=[...document.querySelectorAll('.hero .hs')],dots=$('#heroDots'),cr=$('#heroCredit'),SEC=6000;let i=-1,top=0,timer=null,busy=false;
+const memo={},probe=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(true);m.onerror=()=>r(false);m.src=u}),
+load=k=>memo[k]||(memo[k]=(async()=>{for(const u of srcs(k))if(await probe(u))return u;return null})());
+dots.innerHTML=HERO_PHOTOS.map((_,k)=>`<button type="button" aria-label="Show photo ${k+1}"></button>`).join('');
+async function go(n){if(busy)return;busy=true;const N=HERO_PHOTOS.length;for(let t=0;t<N;t++){const k=((n+t)%N+N)%N,u=await load(k);if(u){const nx=L[1-top];nx.style.backgroundImage=`url("${u}")`;nx.classList.add('on');L[top].classList.remove('on');top=1-top;i=k;[...dots.children].forEach((b,j)=>b.classList.toggle('on',j===k));cr.innerHTML=`${esc(HERO_PHOTOS[k][1])} · Photo: <a href="${COMMONS}File:${encodeURIComponent(HERO_PHOTOS[k][0])}" target="_blank" rel="noopener">Wikimedia Commons</a>`;load((k+1)%N);break}}busy=false}
+function tick(){if(!document.hidden&&location.hash.slice(1)in{'':1,home:1})go(i+1)}
+function start(){stop();if(i<0)go(0);if(!RM)timer=setInterval(tick,SEC)}function stop(){clearInterval(timer);timer=null}
+const reset=()=>{if(timer)start()};
+$('#heroNext').onclick=()=>{go(i+1);reset()};$('#heroPrev').onclick=()=>{go(i-1);reset()};dots.onclick=e=>{const k=[...dots.children].indexOf(e.target);if(k>=0){go(k);reset()}};
+return{start,stop}})();
+function changeHeroPhoto(){}
+let lastPage=null;function route(){const h=(location.hash||'#home').slice(1);const p=document.getElementById(h)?.classList.contains('pg')?h:'home';
+$$('.pg').forEach(e=>e.classList.toggle('on',e.id===p));$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+p));
+if(p==='home'&&lastPage!=='home')changeHeroPhoto();lastPage=p;window.heroCtl&&heroCtl.on(p==='home');if(p==='dashboard')dash();if(p==='water'){wmap();refreshBackendMapData();}if(h==='features')setTimeout(()=>$('#features').scrollIntoView({behavior:'smooth'}),50);else if(h!=='features')scrollTo(0,0)}
+addEventListener('hashchange',route);
+/* DATA: central demonstration dataset. Synthetic sample records retained as an offline fallback; backend API data takes precedence when available. */
+const DATA=(()=>{const W=[['whitefield','Whitefield',12.9698,77.75,210000,.86],['ecity','Electronic City',12.8452,77.6602,185000,.88],['koramangala','Koramangala',12.9352,77.6245,140000,.97],['indiranagar','Indiranagar',12.9784,77.6408,120000,.99],['marathahalli','Marathahalli',12.9591,77.6974,175000,.84],['hebbal','Hebbal',13.0358,77.597,110000,.95],['yelahanka','Yelahanka',13.1007,77.5963,130000,.9],['jayanagar','Jayanagar',12.925,77.5938,115000,1],['rajajinagar','Rajajinagar',12.991,77.552,125000,.98],['bellandur','Bellandur',12.9304,77.6784,95000,.82],['sarjapur','Sarjapur Road',12.91,77.687,105000,.8],['mahadevapura','Mahadevapura',12.99,77.696,160000,.85]].map(([id,name,lat,lng,pop,sr])=>({id,name,lat,lng,pop,sr})),wb=id=>W.find(w=>w.id===id),pad=(p,i)=>p+String(i+1).padStart(3,'0'),
+P=[['whitefield','ITPL Main Rd area',.004,-.006,'RO kiosk','Available',8,'07:40'],['whitefield','Hoodi Circle area',-.008,.004,'Public tap','Low Availability',5,'07:15'],['ecity','Phase 1 area',.006,.004,'Water ATM','Available',10,'07:50'],['ecity','Hosur Rd area',-.008,-.006,'Public tap','Temporarily Unavailable',6,'06:30'],['koramangala','5th Block',.002,-.004,'Water ATM','Available',8,'07:55'],['koramangala','1st Block',-.006,.005,'Public tap','Low Availability',4,'07:20'],['indiranagar','100 Ft Rd area',.003,.002,'RO kiosk','Available',9,'07:45'],['marathahalli','Bridge area',.004,.005,'Public tap','Low Availability',5,'07:10'],['hebbal','Lake area',.004,-.004,'Tanker fill point','Available',20,'07:30'],['yelahanka','New Town area',-.006,.004,'Borewell','Available',15,'07:05'],['jayanagar','4th Block',.003,.003,'RO kiosk','Available',6,'07:50'],['rajajinagar','1st Block',-.004,.004,'Water ATM','Available',8,'07:35'],['bellandur','Junction area',.005,-.006,'Public tap','Temporarily Unavailable',6,'06:45'],['bellandur','Ambalipura area',-.007,.005,'RO kiosk','Available',8,'07:25'],['sarjapur','Carmelaram area',-.004,.006,'Public tap','Low Availability',5,'07:00'],['mahadevapura','Hoodi area',.004,.003,'Water ATM','Available',9,'07:40']].map((a,i)=>{const w=wb(a[0]);return{id:pad('WP-',i),name:'Sample · '+w.name+' ('+a[1]+')',ward:a[0],lat:+(w.lat+a[2]).toFixed(4),lng:+(w.lng+a[3]).toFixed(4),type:a[4],status:a[5],cap:a[6],t:'2026-11-14 '+a[7]}}),
+F=[['bellandur','Lake outflow road',-.004,.002,'High','Active','2026-11-14 06:50'],['hebbal','Flyover underpass',-.003,.001,'Medium','Active','2026-11-14 07:20'],['marathahalli','ORR service road',.003,-.004,'High','Active','2026-11-14 07:05'],['sarjapur','Low-lying stretch',.002,-.003,'Medium','Active','2026-11-14 06:40'],['koramangala','Inner road waterlogging',.001,.003,'Medium','Resolved','2026-11-13 18:30'],['whitefield','Service road near tech park',-.003,.002,'Low','Resolved','2026-11-13 17:10'],['ecity','Hosur Rd underpass',.002,.004,'Medium','Resolved','2026-11-12 21:15'],['yelahanka','Low-lying residential lane',-.004,-.003,'Low','Active','2026-11-14 07:30']].map((a,i)=>{const w=wb(a[0]);return{id:pad('FL-S-',i),ward:a[0],place:a[1],lat:+(w.lat+a[2]).toFixed(4),lng:+(w.lng+a[3]).toFixed(4),sev:a[4],status:a[5],t:a[6]}});
+return{city:{name:'Bengaluru',state:'Karnataka',center:[12.824166,77.514507],zoom:17},today:'2026-11-14',wards:W,points:P,floods:F,lpcd:135,tanker:12000,T:[22,24,27,29,28,25,24,24,24,24,22,21],R:[3,7,8,45,107,80,110,135,195,160,60,15]}})();
+const wardById=id=>DATA.wards.find(w=>w.id===id),ad=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},
+hs=t=>{let x=7;for(const c of t)x=(x*31+c.charCodeAt(0))%99991;return(Math.sin(x)*43758.5453)%1*.5+.5},
+hv=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function rec(w,d){const dt=new Date(d+'T00:00:00Z'),m=dt.getUTCMonth(),wd=dt.getUTCDay(),h1=hs(w.id+d),h2=hs(d+w.id+'r'),temp=DATA.T[m]+(h1-.5)*4,rain=Math.max(0,DATA.R[m]/30*(h2*2-.3)),base=w.pop*DATA.lpcd/1e6,demand=base*(1+(temp-25)*.012)*(1-Math.min(rain,60)*.002)*(wd%6===0?1.05:1)*(1+(h1-.5)*.04),supply=base*w.sr,short=Math.max(0,demand-supply);return{d,m,temp,rain,demand,supply,short,tankers:Math.ceil(short*1e6/DATA.tanker),season:m<2?'Winter':m<5?'Summer':m<9?'Monsoon':'Post-monsoon'}}
+let ALERTS=[],demoSession=null;const AC={Flood:'#f87171',Shortage:'#fbbf24',Advisory:'#34d399',Warning:'#f97316',Critical:'#ef4444',System:'#22d3ee'};
+function alertKey(){return 'aquasense_alerts_'+(demoSession?.id||'guest')}function pushAlert(type,wid,text,key,time){if(!demoSession){showAuth('login','Sign in to create and manage your own alerts.');return false;}key=key||type+wid+text;if(ALERTS.some(a=>a.k===key))return;ALERTS.unshift({k:key,type,ward:wid,text,t:time||new Date().toLocaleString(),owner:demoSession.id});try{localStorage.setItem(alertKey(),JSON.stringify(ALERTS.slice(0,100)))}catch(e){}renderAlerts();refreshProfileStats();return true}
+function renderAlerts(){const h=ALERTS.length?ALERTS.map((a,i)=>`<div><span class="pill" style="background:${AC[a.type]||'#22d3ee'}">${esc(a.type)}</span> ${esc(a.text)}${a.ward?' · '+esc(wardById(a.ward)?.name||a.ward):''} <small style="color:var(--mu)">· ${esc(a.t)}</small><button class="x" data-i="${i}" aria-label="Dismiss alert">✕</button></div>`).join(''):'<div style="color:var(--mu)">No alerts.</div>';$$('.alc').forEach(e=>e.innerHTML=h)}
+document.addEventListener('click',e=>{const t=e.target,i=t.dataset&&t.dataset.i;if(i!==undefined&&t.closest('.alc')){ALERTS.splice(+i,1);try{localStorage.setItem(alertKey(),JSON.stringify(ALERTS.slice(0,100)))}catch(e){}renderAlerts();refreshProfileStats()}if(t.dataset&&t.dataset.ward){$('#ward').value=t.dataset.ward;$('#ward').onchange()}});
+/* HERO: canvas city, paused when off-screen/hidden, adaptive quality */
+window.heroCtl={on(v){v?heroShow.start():heroShow.stop()}};
+/* DASHBOARD (all values derived from DATA) */
+const CH={},OPT=u=>({scales:{y:{title:{display:true,text:u}}}}),mkc=(id,c)=>{CH[id]&&CH[id].destroy();CH[id]=new Chart($(id),c)};
+function cnt(e,T,d){const t0=performance.now();(function f(n){const p=RM?1:Math.min(1,(n-t0)/900);e.textContent=(T*(1-Math.pow(1-p,3))).toFixed(d);if(p<1)requestAnimationFrame(f)})(t0)}
+function dash(){if(!inited.d){inited.d=1;Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim();Chart.defaults.animation=RM?false:{duration:600};
+$('#dw').innerHTML='<option value="all">All wards</option>'+DATA.wards.map(w=>`<option value="${w.id}">${w.name}</option>`).join('');$('#dd').value=DATA.today;$('#dw').onchange=$('#dd').onchange=dash}
+const wid=$('#dw').value,d=$('#dd').value||DATA.today,W=wid==='all'?DATA.wards:[wardById(wid)],R=W.map(w=>rec(w,d)),inW=a=>a.filter(x=>wid==='all'||x.ward===wid);
+$('#stamp').textContent='Data date '+d+' · synthetic demonstration data';
+cnt($('#k1'),W.length,0);cnt($('#k2'),R.reduce((a,r)=>a+r.demand,0),1);cnt($('#k3'),inW(DATA.floods).filter(f=>f.status==='Active').length,0);cnt($('#k4'),inW(DATA.points).length,0);cnt($('#k5'),R.filter(r=>r.short>0).length,0);
+const ds=Array.from({length:14},(_,i)=>ad(d,i-13)),S=ds.map(x=>W.reduce((a,w)=>{const r=rec(w,x);a.d+=r.demand;a.s+=r.supply;return a},{d:0,s:0}));
+$('#t1').textContent='Demand vs supply, '+(wid==='all'?'all wards':wardById(wid).name)+', 14 days to '+d+' (ML/day)';$('#t3').textContent='Ward-wise demand vs supply on '+d+' (ML/day)';
+mkc('#c1',{type:'line',data:{labels:ds.map(x=>x.slice(5)),datasets:[{label:'Demand',data:S.map(o=>+o.d.toFixed(1)),borderColor:cy,tension:.3},{label:'Supply',data:S.map(o=>+o.s.toFixed(1)),borderColor:'#fbbf24',borderDash:[6,4],tension:.3,pointRadius:0}]},options:OPT('ML/day')});
+mkc('#c2',{type:'bar',data:{labels:'JFMAMJJASOND'.split(''),datasets:[{label:'mm',data:DATA.R,backgroundColor:DATA.R.map((_,i)=>i===+d.slice(5,7)-1?cy:'#3b6fb6')}]},options:{...OPT('mm / month'),plugins:{legend:{display:false}}}});
+const all=DATA.wards.map(w=>rec(w,d));mkc('#c3',{type:'bar',data:{labels:DATA.wards.map(w=>w.name),datasets:[{label:'Demand',data:all.map(r=>+r.demand.toFixed(1)),backgroundColor:cy},{label:'Supply',data:all.map(r=>+r.supply.toFixed(1)),backgroundColor:'#fbbf24'}]},options:OPT('ML/day')});
+const fl=inW(DATA.floods),pt=inW(DATA.points);
+mkc('#c4',{type:'doughnut',data:{labels:['High','Medium','Low'],datasets:[{data:['High','Medium','Low'].map(v=>fl.filter(f=>f.sev===v).length),backgroundColor:['#ef4444','#f97316','#facc15'],borderWidth:0}]}});
+const ST=['Available','Low Availability','Temporarily Unavailable'];mkc('#c5',{type:'doughnut',data:{labels:ST,datasets:[{data:ST.map(v=>pt.filter(p=>p.status===v).length),backgroundColor:['#34d399','#fbbf24','#f87171'],borderWidth:0}]}});renderAlerts();refreshBackendDashboard(wid,d)}
+
+/* Standalone edition: dashboard uses the clearly labelled local demonstration dataset. */
+async function refreshBackendDashboard(){
+ const banner=document.querySelector('#dashboard .demo');
+ if(banner) banner.textContent='Standalone local edition · synthetic demonstration data only. No backend/database is connected.';
+}
+
+/* DEMAND */
+$('#ward').innerHTML=DATA.wards.map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+$('#mon').innerHTML='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('#mon').value=new Date().getMonth();
+$('#dow').innerHTML='Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(m=>`<option>${m}</option>`).join('');
+$('#ward').onchange=()=>{const w=wardById($('#ward').value),d=DATA.today,x=rec(w,d),y=rec(w,ad(d,-1));$('#pop').value=w.pop;$('#hist').value=x.demand.toFixed(1);$('#prev').value=y.demand.toFixed(1);$('#supply').value=x.supply.toFixed(1);$('#rain').value=x.rain.toFixed(1);$('#temp').value=x.temp.toFixed(0);$('#mon').value=x.m;$('#dow').selectedIndex=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7};
+let dc;$('#ward').onchange();
+$('#go').onclick=async()=>{const v=id=>parseFloat($('#'+id).value),pop=v('pop'),h=v('hist'),pv=v('prev'),supply=v('supply'),rn=v('rain'),tp=v('temp'),m=+$('#mon').value,d=$('#dow').selectedIndex,out=$('#out');
+if(![pop,h,pv,supply,rn,tp].every(Number.isFinite)||pop<=0||h<=0||pv<0||supply<0||rn<0||tp<-10||tp>55){out.innerHTML='<b>Result</b><p style="color:var(--bad)">Enter valid values: population and consumption must be above 0, rainfall cannot be negative.</p>';return}
+out.innerHTML='<b>Result</b><p class="sub">Calculating forecast…</p>';
+const source='Local rule-based formula · demo';
+const season=m>=2&&m<=4?1.1:m>=5&&m<=8?.96:1,base=pop*135/1e6*(1+(tp-25)*.012)*(1-Math.min(rn,100)*.002)*season*(d>=5?1.05:1),predictedEstimate=.7*base+.3*pv,shortageEstimate=Math.max(0,predictedEstimate-supply),pct=predictedEstimate?shortageEstimate/predictedEstimate*100:0;
+const result={predictedDemandMl:+predictedEstimate.toFixed(2),estimatedSupplyMl:supply,shortageMl:+shortageEstimate.toFixed(2),shortagePercent:+pct.toFixed(2),riskLevel:pct>=35?'CRITICAL':pct>=20?'HIGH':pct>=8?'MODERATE':'LOW',disclaimer:'Illustrative rule-based estimate; not trained ML or an official municipal forecast.'};
+const pred=result.predictedDemandMl,short=result.shortageMl,tk=Math.ceil(short*1e6/12000),risk=result.riskLevel,st=risk==='LOW'?['Low','#34d399']:risk==='MODERATE'?['Moderate','#fbbf24']:risk==='HIGH'?['High','#f97316']:['Critical','#f87171'];if(dc)dc.destroy();out.innerHTML=`<b>Result <span class="tag">${esc(source)}</span></b><div class="res">${Number(pred).toFixed(2)} ML/day</div><p>Estimated shortage: <b>${Number(short).toFixed(2)} ML/day</b><br>Tankers required (12 kL each): <b>${tk.toLocaleString()}</b><br>Risk: <span class="pill" style="background:${st[1]}">${st[0]}</span></p><canvas id="dc"></canvas><small style="color:var(--mu)">${esc(result.disclaimer||'Estimate; not a verified municipal forecast.')}</small>${short>0?'<p><button class="btn" id="mkal">Create shortage alert</button> <a class="btn gh" href="#water" id="mkmp">Show on map</a></p>':''}`;if($('#mkal')){$('#mkal').onclick=()=>pushAlert('Shortage',$('#ward').value,`Predicted shortage ${Number(short).toFixed(2)} ML/day, about ${tk} tankers (prediction)`,'p'+Date.now());$('#mkmp').onclick=()=>{MAP.focus='ward:'+$('#ward').value}}dc=new Chart($('#dc'),{type:'bar',data:{labels:['Historical','Previous','Predicted'],datasets:[{data:[h,pv,+pred.toFixed(2)],backgroundColor:[bl,'#6b8cff',cy]}]},options:{plugins:{legend:{display:false}}}})};
+/* FLOOD */
+const reps=[],als=[],dz=$('#drop');let currentFloodFile=null;dz.onclick=()=>$('#file').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+['dragover','dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.toggle('ov',e==='dragover');if(e==='drop')take(ev.dataTransfer.files[0])}));
+$('#file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+function take(f){currentFloodFile=f;const fr=$('#fr');if(!f||!f.type.startsWith('image/')){fr.innerHTML='<span style="color:var(--bad)">Please choose an image file.</span>';return}
+if(f.size>10e6){fr.innerHTML='<span style="color:var(--bad)">Image is over 10 MB.</span>';return}
+const rd=new FileReader();rd.onload=()=>{const im=$('#img');im.onload=()=>analyse(f.name);im.src=rd.result;$('#pv').style.display='block'};rd.readAsDataURL(f)}
+async function analyse(name){
+ const fr=$('#fr');$('#scan').style.display=RM?'none':'block';
+ fr.innerHTML='<span style="color:var(--cy)" role="status">Scanning image locally…</span>';
+ try{
+  const im=$('#img'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const scale=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));ctx.drawImage(im,0,0,canvas.width,canvas.height);
+  const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;let water=0,valid=0;
+  for(let i=0;i<data.length;i+=16){const r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);if(max-min>18&&b>r*1.12&&b>g*1.02&&b>65)water++;valid++;}
+  const ratio=valid?water/valid:0,cls=ratio>.23?'POSSIBLE WATER / FLOODING':ratio>.11?'UNCERTAIN':'NO STRONG WATER-COLOUR SIGNAL',col=ratio>.23?'var(--bad)':ratio>.11?'var(--wa)':'var(--ok)';
+  $('#scan').style.display='none';
+  fr.innerHTML=`<b>Local image scan <span class="tag">HEURISTIC · NOT AI</span></b><div class="res" style="color:${col};font-size:22px">${cls}</div><p>Blue-colour pixel ratio: <b>${(ratio*100).toFixed(1)}%</b></p><small style="color:var(--mu)">This checks image colours only. It cannot reliably identify floodwater, distinguish sky/paint/reflections, measure water depth, or determine road safety. Verify conditions in person and contact emergency services when needed.</small><p><button class="btn gh" id="saveFloodReport">Save local report</button></p>`;
+  const report={id:'LOCAL-'+Date.now(),name,location:$('#loc').value.trim()||'Location not provided',result:cls,ratio:+ratio.toFixed(3),time:new Date().toLocaleString()};
+  $('#saveFloodReport').onclick=()=>{if(!demoSession){showAuth('login','Sign in before saving a private flood report.');return;}const reports=JSON.parse(localStorage.getItem(reportKey())||'[]');reports.unshift({...report,owner:demoSession.id});localStorage.setItem(reportKey(),JSON.stringify(reports.slice(0,50)));refreshProfileStats();renderLocalReports();fr.insertAdjacentHTML('beforeend','<p style="color:var(--ok)">Report saved in this browser.</p>');};
+ }catch(e){$('#scan').style.display='none';fr.innerHTML='<span style="color:var(--bad)">Could not scan this image in your browser. Try another image.</span>';}
+}
+function reportKey(){return 'aquasense_reports_'+(demoSession?.id||'guest')}function renderLocalReports(){const reports=JSON.parse(localStorage.getItem(reportKey())||'[]');$('#fh').innerHTML=reports.length?reports.map(r=>`<div><b>${esc(r.result)}</b> · ${esc(r.location)}<br><small style="color:var(--mu)">${esc(r.name)} · ${esc(r.time)}</small></div>`).join(''):'<div style="color:var(--mu)">No saved local reports yet.</div>';}
+renderLocalReports();
+
+function addAlert(){const m=$('#am').value.trim();if(!m)return;pushAlert($('#sev').value,null,m);$('#am').value=''}
+$('#al').onclick=addAlert;$('#am').onkeydown=e=>{if(e.key==='Enter')addAlert()};
+const SV={High:'#ef4444',Medium:'#f97316',Low:'#facc15'};
+function incList(){const a=$('#fs').value,v=$('#fv').value,l=DATA.floods.filter(f=>(a==='all'||f.status===a)&&(v==='all'||f.sev===v));$('#inc').innerHTML=l.length?l.map(f=>`<div><span class="dot" style="color:${SV[f.sev]}"></span><b>${f.id}</b> ${esc(f.place)}, ${wardById(f.ward).name} · ${f.sev} · ${f.status}<br><small style="color:var(--mu)">${f.lat}, ${f.lng} · reported ${f.t} · simulated · no photo attached</small> <button class="btn gh" style="padding:3px 12px;font-size:12px" data-inc="${f.id}">View on map</button></div>`).join(''):'<div style="color:var(--mu)">No incidents match.</div>'}
+$('#fs').onchange=$('#fv').onchange=incList;$('#inc').onclick=e=>{const id=e.target.dataset.inc;if(id){MAP.focus='inc:'+id;location.hash='#water'}};incList();
+/* MAP: official OpenStreetMap embed (Mapnik tiles, no API key) + AquaSense's own marker layer drawn on top.
+   The embed is a plain iframe and cannot be scripted, so it is shown at a fixed integer zoom and the markers are positioned with Web-Mercator maths.
+   Dragging or +/- re-centres the embed (it reloads at the new view) and the markers are re-projected. */
+const MAP={focus:null,cur:null,view:'list',items:[],fn:[],alt:null,sz:''},OSM_EMBED='https://www.openstreetmap.org/export/embed.html',SC={Available:'#34d399','Low Availability':'#fbbf24','Temporarily Unavailable':'#f87171'},SEV={High:['#ef4444',800],Medium:['#f97316',500],Low:['#facc15',300],Unverified:['#64748b',250]},LNAME=[['wp','Drinking water'],['sup','Supply points'],['fl','Flood areas'],['sh','Shortage areas'],['inc','Incidents'],['alt','Alternatives']],LV={wp:1,sup:1,fl:1,sh:1,inc:1,alt:1};
+const info=h=>{MAP.view='detail';$('#info').innerHTML=h+'<p><button class="btn" id="bk">← All locations</button></p>';$('#bk').onclick=list},dirs=(a,b)=>`<a class="btn gh" target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?to=${a}%2C${b}">Directions</a>`,
+near=(a,b,ex)=>DATA.points.filter(p=>p.status==='Available'&&p.id!==ex).map(p=>({p,k:hv(a,b,p.lat,p.lng)})).sort((x,y)=>x.k-y.k).slice(0,3),
+alts=n=>n.length?'<ul>'+n.map(({p,k})=>`<li>${esc(p.name)} · ${k.toFixed(1)} km</li>`).join('')+'</ul>':'<p class="sub">None available in sample data.</p>';
+const mer=la=>.5-Math.log(Math.tan(Math.PI/4+la*Math.PI/360))/(2*Math.PI),unmer=y=>(2*Math.atan(Math.exp((.5-y)*2*Math.PI))-Math.PI/2)*180/Math.PI,mpp=(lat,z)=>156543.03392*Math.cos(lat*Math.PI/180)/2**z,msz=()=>{const e=$('#lm');return[e.clientWidth||800,e.clientHeight||540]};
+/* bounding box that makes the embed open at an exact integer zoom (2% inset so its fit-to-bounds lands on z, not z-1) */
+function osmUrl(lat,lng,z){const[w,h]=msz(),S=256*2**z,y=mer(lat),dx=w*.98/S*180,dy=h*.98/2/S,b=[lng-dx,unmer(y+dy),lng+dx,unmer(y-dy)].map(v=>v.toFixed(6));return`${OSM_EMBED}?bbox=${b.join('%2C')}&layer=mapnik`}
+function proj(lat,lng){const c=MAP.cur,S=256*2**c.z,[w,h]=msz();return[(lng-c.lng)/360*S+w/2,S*(mer(lat)-mer(c.lat))+h/2]}
+function setView(lat,lng,z){z=Math.max(10,Math.min(18,Math.round(z)));lat=Math.max(-80,Math.min(80,lat));MAP.cur={lat,lng,z};MAP.sz=msz().join('x');$('#osm').src=osmUrl(lat,lng,z);$('#osmlink').href=`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${z}/${lat}/${lng}`;render()}
+function syncChips(){$$('#ly button').forEach(b=>b.classList.toggle('on',!!LV[b.dataset.k]))}
+function showAlt(a,b,ex){const n=near(a,b,ex);MAP.alt={a,b,n};LV.alt=1;syncChips();render();return n}
+/* marker layer */
+function render(){if(!MAP.cur)return;const pf=$('#pf').value,z=MAP.cur.z,H=[],V=[];MAP.fn=[];
+const mk=(lat,lng,d,bg,bd,html,fn,title,cls)=>{const[x,y]=proj(lat,lng);MAP.fn.push(fn);H.push(`<button class="mk ${cls||''}" data-j="${MAP.fn.length-1}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:${bg};border:${bd}" title="${esc(title)}" aria-label="${esc(title)}">${html||''}</button>`)},
+ring=(lat,lng,m,col,dash,fill,fn)=>{const[x,y]=proj(lat,lng),r=Math.max(4,m/mpp(lat,z));H.push(`<div class="mk ring${fn?' hit':''}" ${fn?`data-j="${MAP.fn.push(fn)-1}"`:''} style="left:${x}px;top:${y}px;width:${2*r}px;height:${2*r}px;border:${dash?'1px dashed':'1px solid'} ${col};background:${fill}"></div>`)};
+if(LV.fl)DATA.floods.filter(f=>f.status==='Active').forEach(f=>ring(f.lat,f.lng,SEV[f.sev][1],SEV[f.sev][0],0,SEV[f.sev][0]+'4d'));
+if(LV.sh)DATA.wards.forEach(w=>{const r=rec(w,DATA.today);if(r.short>0)ring(w.lat,w.lng,1200+r.short*150,'#fbbf24',1,'rgba(251,191,36,.12)',()=>pWard(w))});
+if(LV.alt&&MAP.alt){const{a,b,n}=MAP.alt,[x0,y0]=proj(a,b);n.forEach(({p})=>{const[x,y]=proj(p.lat,p.lng);V.push(`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6"/><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#34d399" stroke-width="3"/>`)})}
+if(LV.wp)DATA.points.filter(p=>pf==='all'||p.status===pf).forEach(p=>mk(p.lat,p.lng,18,SC[p.status],'2px solid #fff','',()=>pPt(p),p.name+' · '+p.status));
+if(LV.sup)DATA.wards.forEach(w=>mk(w.lat,w.lng,14,'#0a2650','3px solid #22d3ee','',()=>pWard(w),w.name+' supply node'));
+if(LV.inc)DATA.floods.forEach(f=>{const on=f.status==='Active';mk(f.lat,f.lng,26,on?SEV[f.sev][0]:'#64748b','2px solid #fff',on?'⚠':'✓',()=>pInc(f),`${f.id} · ${f.place}`,'inc')});
+const c0=DATA.city.center,[sx,sy]=proj(c0[0],c0[1]);H.push(`<div class="pin" style="left:${sx}px;top:${sy}px" title="Map start location (${c0[0]}, ${c0[1]})">📍</div>`);
+$('#mk').innerHTML=`<svg>${V.join('')}</svg>`+H.join('')}
+function pPt(p,c){const n=showAlt(p.lat,p.lng,p.id);if(c)setView(p.lat,p.lng,16);info(`<b>${esc(p.name)}</b> <span class="tag">SAMPLE</span><p><span class="pill" style="background:${SC[p.status]}">${p.status}</span></p><p>ID ${p.id} · ${wardById(p.ward).name}<br>${p.type} · capacity ${p.cap||'not recorded'} kL<br>${p.lat}, ${p.lng}<br>Updated ${p.t} (sample)</p><b>Nearest available alternatives</b>${alts(n)}${dirs(p.lat,p.lng)}`)}
+function pInc(f){const n=showAlt(f.lat,f.lng);setView(f.lat,f.lng,15);pushAlert('Flood',f.ward,`${f.id}: ${f.place}, ${f.sev} severity (simulated)`,'fl'+f.id,f.t);if(f.status==='Active'&&n[0])pushAlert('Advisory',f.ward,`Nearest available drinking water for ${f.id}: ${n[0].p.name}, ${n[0].k.toFixed(1)} km`,'ad'+f.id);
+info(`<b>${f.id} · ${esc(f.place)}</b> <span class="tag">SIMULATED</span><p><span class="pill" style="background:${SV[f.sev]}">${f.sev}</span> ${f.status}</p><p>${wardById(f.ward).name}<br>${f.lat}, ${f.lng}<br>Reported ${f.t} (sample, not a live report)</p><b>Nearby available drinking water</b>${alts(n)}<p class="sub">A demo alert was added to the alert center.</p>${dirs(f.lat,f.lng)}`)}
+function pWard(w,c){if(c)setView(w.lat,w.lng,14);const r=rec(w,DATA.today);info(`<b>${w.name}</b> <span class="tag">SYNTHETIC</span><p>${w.lat}, ${w.lng}<br>Population ${w.pop.toLocaleString()}<br>Demand ${r.demand.toFixed(1)} ML/day · supply ${r.supply.toFixed(1)} ML/day<br>Shortage ${r.short.toFixed(1)} ML/day · ${r.tankers.toLocaleString()} tankers (12 kL)<br>${r.season} · ${r.temp.toFixed(0)} °C · ${r.rain.toFixed(1)} mm (synthetic, ${DATA.today})</p><p class="sub" id="wx">Checking live weather…</p>${r.short>0?`<button class="btn" id="wa">Create shortage alert</button> `:''}<a class="btn gh" href="#demand" data-ward="${w.id}">Predict demand</a>`);
+if($('#wa'))$('#wa').onclick=()=>pushAlert('Shortage',w.id,`Shortage ${r.short.toFixed(1)} ML/day, about ${r.tankers.toLocaleString()} tankers (synthetic)`,'sh'+w.id,DATA.today);
+fetch(`https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lng}&current=temperature_2m,precipitation&timezone=Asia%2FKolkata`).then(x=>x.ok?x.json():Promise.reject()).then(j=>{$('#wx').textContent=`Live weather (Open-Meteo, ${j.current.time} IST): ${j.current.temperature_2m} °C, ${j.current.precipitation} mm`}).catch(()=>{$('#wx').textContent='Live weather unavailable here; showing synthetic climatology only.'})}
+/* location list (kept alongside the markers: click an entry to centre the map on it) */
+function mapItems(){const pf=$('#pf').value,r=[];
+if(LV.wp)DATA.points.filter(p=>pf==='all'||p.status===pf).forEach(p=>r.push({name:p.name,sub:`Drinking water · ${p.status} · ${wardById(p.ward).name}`,c:SC[p.status],open:()=>pPt(p,1)}));
+DATA.wards.forEach(w=>{const s=rec(w,DATA.today);if(LV.sup)r.push({name:w.name,sub:'Ward supply node',c:'#22d3ee',open:()=>pWard(w,1)});if(LV.sh&&s.short>0)r.push({name:w.name,sub:`Shortage area · ${s.short.toFixed(1)} ML/day`,c:'#fbbf24',open:()=>pWard(w,1)})});
+DATA.floods.forEach(f=>{const on=f.status==='Active';if(LV.fl&&on)r.push({name:f.place,sub:`Flood area · ${f.sev} · ${f.id}`,c:SEV[f.sev][0],open:()=>pInc(f)});if(LV.inc)r.push({name:`${f.id} · ${f.place}`,sub:`Incident · ${f.sev} · ${f.status}`,c:on?SEV[f.sev][0]:'#64748b',open:()=>pInc(f)})});return r}
+function list(){MAP.view='list';MAP.items=mapItems();$('#info').innerHTML=`<b>Map locations</b> <span class="sub">(${MAP.items.length})</span><p class="sub">Select a marker on the map or a location here to see details.</p><div id="ml">${MAP.items.length?MAP.items.map((x,i)=>`<button class="loc" data-i="${i}"><i style="background:${x.c}"></i><span>${esc(x.name)}<small>${esc(x.sub)}</small></span></button>`).join(''):'<p class="sub">No locations match the selected layers.</p>'}</div>`}
+function dragMap(){const lm=$('#lm'),mv=$('#mv');let d=null;
+lm.addEventListener('pointerdown',e=>{if(e.target.closest('.mz')||e.button>0)return;d={x:e.clientX,y:e.clientY,dx:0,dy:0,on:false,id:e.pointerId}});
+lm.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;d.dy=e.clientY-d.y;if(!d.on&&Math.hypot(d.dx,d.dy)>5){d.on=true;try{lm.setPointerCapture(d.id)}catch(_){}}if(d.on)mv.style.transform=`translate(${d.dx}px,${d.dy}px)`});
+const end=()=>{if(!d)return;const g=d;d=null;if(!g.on)return;mv.style.transform='';const c=MAP.cur,S=256*2**c.z;setView(unmer(mer(c.lat)-g.dy/S),c.lng-g.dx/S*360,c.z)};
+lm.addEventListener('pointerup',end);lm.addEventListener('pointercancel',end)}
+function wmap(){if(!MAP.cur){const c=DATA.city.center;setView(c[0],c[1],DATA.city.zoom);
+$('#ly').innerHTML=LNAME.map(([k,n])=>`<button class="on" data-k="${k}">${n}</button>`).join('');
+$('#ly').onclick=e=>{const k=e.target.dataset.k;if(k){LV[k]=!LV[k];syncChips();render();if(MAP.view==='list')list()}};$('#pf').onchange=()=>{render();if(MAP.view==='list')list()};
+$('#info').onclick=e=>{const b=e.target.closest('.loc');if(b)MAP.items[+b.dataset.i].open()};$('#mk').onclick=e=>{const b=e.target.closest('[data-j]');if(b&&MAP.fn[+b.dataset.j])MAP.fn[+b.dataset.j]()};
+$('#zi').onclick=()=>setView(MAP.cur.lat,MAP.cur.lng,MAP.cur.z+1);$('#zo').onclick=()=>setView(MAP.cur.lat,MAP.cur.lng,MAP.cur.z-1);dragMap();
+addEventListener('resize',()=>{clearTimeout(MAP.rt);MAP.rt=setTimeout(()=>{if($('#water').classList.contains('on'))setView(MAP.cur.lat,MAP.cur.lng,MAP.cur.z)},250)});
+$('#dl').innerHTML=DATA.wards.map(w=>`<option value="${w.name}">`).join('');const go=()=>{const q=$('#q').value.toLowerCase().trim(),t=DATA.wards.find(w=>w.name.toLowerCase().includes(q))||DATA.points.find(p=>p.name.toLowerCase().includes(q));if(q&&t)setView(t.lat,t.lng,14);else if(q)info('<b>No match</b><p class="sub">Try a locality such as Whitefield or Bellandur.</p>')};$('#q').onchange=go;$('#q').onkeydown=e=>{if(e.key==='Enter')go()};list()}
+else if(MAP.sz!==msz().join('x'))setView(MAP.cur.lat,MAP.cur.lng,MAP.cur.z);
+if(MAP.focus){const[k,id]=MAP.focus.split(':');MAP.focus=null;if(k==='inc')pInc(DATA.floods.find(f=>f.id===id));else pWard(wardById(id),1)}}
+async function refreshBackendMapData(){/* Standalone mode uses the bundled sample map data. */}
+async function refreshBackendAlerts(){/* Alerts are stored in browser localStorage in standalone mode. */}
+
+renderAlerts();
+$$('.kpi').forEach((k,i)=>{const go=()=>{location.hash=['#water','#demand','#flood','#water','#demand'][i]};k.tabIndex=0;k.setAttribute('role','link');k.onclick=go;k.onkeydown=e=>{if(e.key==='Enter')go()}});
+
+/* Local standalone account system. Client-side only; not secure server authentication. */
+let authSignup=false;const authModal=$('#authModal');
+const ACCOUNT_KEY='aquasense_accounts_v2';
+function readAccounts(){try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'[]')}catch(e){return []}}
+function writeAccounts(a){localStorage.setItem(ACCOUNT_KEY,JSON.stringify(a))}
+function showAuth(mode='login',message=''){authSignup=mode==='signup';authMode();$('#authMessage').textContent=message;authModal.classList.add('open');authModal.setAttribute('aria-hidden','false');setTimeout(()=>$('#authEmail').focus(),80)}
+function authMode(){const title=authSignup?'Create your account':'Welcome back';$('#authTitle').textContent=title;$('#authSubtitle').textContent=authSignup?'Create a private local profile to manage your AquaSense activity.':'Sign in to access your personal city workspace.';$('#authNameWrap').style.display=authSignup?'block':'none';$('#authSubmit').textContent=authSignup?'Create account':'Sign in';$('#tabLogin').classList.toggle('active',!authSignup);$('#tabSignup').classList.toggle('active',authSignup);$('#authPassword').autocomplete=authSignup?'new-password':'current-password';}
+async function passwordHash(password,salt){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setSession(user){demoSession=user;sessionStorage.setItem('aquasense_session',user.id);ALERTS=(()=>{try{return JSON.parse(localStorage.getItem(alertKey())||'[]')}catch(e){return []}})();refreshAuthButton();renderAlerts();renderLocalReports();refreshProfile();DATA.floods.filter(f=>f.status==='Active').forEach(f=>pushAlert('Flood',f.ward,`${f.id}: ${f.place}, ${f.sev} severity (sample incident)`,'fl'+f.id,f.t));DATA.wards.map(w=>[w,rec(w,DATA.today)]).sort((a,b)=>b[1].short-a[1].short).slice(0,3).forEach(([w,x])=>pushAlert('Shortage',w.id,`Estimated shortage ${x.short.toFixed(1)} ML/day, about ${x.tankers.toLocaleString()} tankers (sample estimate)`,'sh'+w.id,DATA.today));}
+function refreshAuthButton(){const b=$('#authOpen');b.textContent=demoSession?'My account · '+demoSession.name:'Sign in';$('#profileNav').style.display=demoSession?'inline-block':'none';}
+function refreshProfile(){if(!demoSession)return;$('#profileName').value=demoSession.name||'';$('#profileEmail').value=demoSession.email||'';$('#profileBio').value=demoSession.bio||'';$('#profileAvatar').textContent=(demoSession.name||'A').trim().charAt(0).toUpperCase();refreshProfileStats()}
+function refreshProfileStats(){if(!demoSession)return;let reports=[];try{reports=JSON.parse(localStorage.getItem(reportKey())||'[]')}catch(e){}$('#myAlertCount').textContent=ALERTS.length;$('#myReportCount').textContent=reports.length}
+function signOut(){demoSession=null;sessionStorage.removeItem('aquasense_session');ALERTS=[];renderAlerts();renderLocalReports();refreshAuthButton();location.hash='#home';}
+$('#authOpen').onclick=()=>demoSession?(location.hash='#profile'):showAuth('login');
+$('#authClose').onclick=()=>{authModal.classList.remove('open');authModal.setAttribute('aria-hidden','true')};
+authModal.addEventListener('click',e=>{if(e.target===authModal)$('#authClose').click()});
+$('#tabLogin').onclick=()=>{authSignup=false;authMode();$('#authMessage').textContent=''};
+$('#tabSignup').onclick=()=>{authSignup=true;authMode();$('#authMessage').textContent=''};
+$('#authSubmit').onclick=async()=>{const email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value,name=$('#authName').value.trim();const msg=$('#authMessage');msg.style.color='var(--wa)';if(!/^\S+@\S+\.\S+$/.test(email)){msg.textContent='Enter a valid email address.';return}if(password.length<8){msg.textContent='Use a password with at least 8 characters.';return}try{const accounts=readAccounts();if(authSignup){if(name.length<2){msg.textContent='Please enter your name.';return}if(accounts.some(a=>a.email===email)){msg.textContent='An account with this email already exists. Sign in instead.';return}const salt=crypto.randomUUID(),hash=await passwordHash(password,salt),user={id:crypto.randomUUID(),name,email,bio:'',salt,hash,createdAt:new Date().toISOString()};accounts.push(user);writeAccounts(accounts);setSession({id:user.id,name:user.name,email:user.email,bio:user.bio});msg.style.color='var(--ok)';msg.textContent='Account created. Welcome to AquaSense City!'}else{const user=accounts.find(a=>a.email===email);if(!user){msg.textContent='No account found for this email. Create an account first.';return}const hash=await passwordHash(password,user.salt);if(hash!==user.hash){msg.textContent='Incorrect password. Please try again.';return}setSession({id:user.id,name:user.name,email:user.email,bio:user.bio||''});msg.style.color='var(--ok)';msg.textContent='Signed in successfully.'}setTimeout(()=>{$('#authClose').click();location.hash='#dashboard'},450)}catch(e){msg.textContent='Your browser could not store account data. Try opening this file in Chrome.'}};
+$('#saveProfile').onclick=()=>{if(!demoSession)return;const name=$('#profileName').value.trim(),bio=$('#profileBio').value.trim();if(name.length<2){$('#profileStatus').textContent='Please enter a valid display name.';return}const a=readAccounts(),i=a.findIndex(x=>x.id===demoSession.id);if(i<0)return;a[i].name=name;a[i].bio=bio;writeAccounts(a);demoSession.name=name;demoSession.bio=bio;sessionStorage.setItem('aquasense_session',demoSession.id);refreshAuthButton();refreshProfile();$('#profileStatus').textContent='Profile updated in this browser.'};
+$('#profileLogout').onclick=signOut;
+// Restore only this tab's active account; profile data remains account-scoped.
+try{const sid=sessionStorage.getItem('aquasense_session'),u=readAccounts().find(a=>a.id===sid);if(u)setSession({id:u.id,name:u.name,email:u.email,bio:u.bio||''})}catch(e){}
+// Protect personal workspace pages from anonymous browsing.
+const originalRoute=route;route=function(){let h=(location.hash||'#home').slice(1);if(['dashboard','demand','flood','water','profile'].includes(h)&&!demoSession){history.replaceState(null,'','#home');h='home';showAuth('login','Please sign in to access your personal AquaSense workspace.')}originalRoute();if(h==='profile'&&demoSession)refreshProfile()};
+
+route();
+</script><footer style="text-align:center;padding:22px;color:var(--mu);font-size:12px">AquaSense City · Standalone browser edition · Sample data only · Account profiles, alerts and reports are stored locally in this browser only (not secure server accounts). Internet is needed for external libraries, map tiles, weather and photo backgrounds.</footer></body></html>

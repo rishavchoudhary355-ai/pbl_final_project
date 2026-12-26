@@ -1,0 +1,51 @@
+# Database only:   docker compose up -d mysql
+# Whole app:       docker compose up -d --build      (reads DB_PASSWORD and ML_API_KEY from .env)
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: aquasense-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_DATABASE: aquasense
+    ports:
+      - "127.0.0.1:3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - aquasense-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  ml-service:
+    build: ./ml-service
+    environment:
+      ML_API_KEY: ${ML_API_KEY:?set ML_API_KEY in .env}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - aquasense-models:/app/models
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/aquasense?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      ML_SERVICE_URL: http://ml-service:8000
+      ML_API_KEY: ${ML_API_KEY:?set ML_API_KEY in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+
+volumes:
+  aquasense-mysql-data:
+  aquasense-models:
